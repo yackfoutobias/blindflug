@@ -54,8 +54,9 @@ button{font:600 17px "IBM Plex Sans Condensed",sans-serif;min-height:48px;paddin
 .sky::before{top:26%;left:60%}.sky::after{top:64%;left:8%;transform:scale(.7)}
 @media (prefers-reduced-motion:no-preference){.sky::before{animation:cl 9s linear infinite}.sky::after{animation:cl 13s linear infinite}@keyframes cl{from{translate:120vw}to{translate:-120vw}}}
 .gr{position:absolute;left:0;right:0;bottom:0;height:14px;background:#3c8c4a}
-.q{position:absolute;left:0;right:0;top:0;z-index:3;background:#141414e6;color:#fff;padding:10px 12px;font-size:17px;line-height:1.25;text-align:center;min-height:46px}
-.q b{color:#ffd23f}
+.q{position:absolute;left:0;right:0;top:0;z-index:3;background:#141414;color:#fff;padding:10px 12px 12px;font:600 20px/1.2 "IBM Plex Sans Condensed",sans-serif;text-align:center;min-height:56px;border-bottom:3px solid #ffd23f}
+@media (prefers-reduced-motion:no-preference){.q.new{animation:qn .6s ease-out}@keyframes qn{0%{transform:scale(1.15);background:#c8221c}100%{transform:none}}}
+.q b{color:#ffd23f;font-size:24px;font-weight:700;display:block}
 .pl{position:absolute;left:18%;margin-left:-32px;z-index:2;pointer-events:none;filter:drop-shadow(0 3px 2px #0003)}
 .city{position:absolute;left:0;top:0;height:44px;padding:0 14px;border-radius:6px;background:#fff;color:#141414;border:2px solid #141414;font:700 17px/40px "IBM Plex Sans Condensed",sans-serif;white-space:nowrap;box-shadow:0 2px 0 #141414}
 .city.yes{background:#5fe08a}.city.no{background:#ff8a80}
@@ -270,7 +271,7 @@ function flightGame(stage,G,preview){
  const setY=e=>{const r=stage.getBoundingClientRect();ty=Math.min(.9,Math.max(.25,(e.clientY-r.top)/r.height))};
  stage.onpointerdown=e=>{stage.setPointerCapture?.(e.pointerId);setY(e)};
  stage.onpointermove=e=>{if(e.buttons||e.pointerType==='touch')setY(e)};
- const lanes=[.32,.57,.82],speed=.27;let run=true,wave=null,t0=null;
+ const lanes=[.36,.6,.84],speed=.17;let run=true,wave=null,t0=null;
  const YAY=['Saubere Landung!','Der Tower jubelt.','Bilderbuch!'],OOPS=['Falsch abgebogen!','Turbulenzen!','Der Tower seufzt.'];
  function frame(t){
   if(!run)return;
@@ -279,9 +280,9 @@ function flightGame(stage,G,preview){
   const W=stage.clientWidth;
   if(!wave){
    const [river,right,wrong]=QS[qi++%QS.length];
-   qEl.innerHTML=`Welche Stadt liegt an <b>${river}</b>?`;
+   qEl.innerHTML=`Welche Stadt liegt an<b>${river}?</b>`;qEl.classList.remove('new');void qEl.offsetWidth;qEl.classList.add('new');
    const els=shuffle([right,...wrong]).map((n,i)=>{const d=document.createElement('div');d.className='city';d.textContent=n;d.style.top=`calc(${lanes[i]*100}% - 22px)`;stage.appendChild(d);return {d,n,lane:lanes[i]}});
-   wave={x:1.1,els,right,done:false};
+   wave={x:1.35,els,right,done:false};
   }
   wave.x-=speed*dt;wave.els.forEach(e=>e.d.style.transform=`translateX(${wave.x*W}px)`);
   if(!wave.done&&wave.x*W<W*.18+40){
