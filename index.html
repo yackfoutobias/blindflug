@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blindflug Online-Check-in</title>
+<meta name="claude:search" content="Ein spielerischer Online-Check-in für einen Überraschungsflug im Stil einer Airline-App. Man gibt die Flugnummer von der Bordkarte ein und rubbelt dann Feld für Feld frei; jede Antwort bringt einen Stempel, am Ende dreht sich eine Abflugtafel. Rätsel, Schnitzeljagd, Geschenk-Enthüllung.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121314);--ink:light-dark(#141414,#efefef);--mut:light-dark(#666,#a3a3a3);--line:light-dark(#e3e3e3,#2c2d30);--card:light-dark(#f4f3f1,#1d1e20);--red:#c8221c;--ok:light-dark(#14713d,#4fc27f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "IBM Plex Sans Condensed",Arial Narrow,Arial,sans-serif;overflow-x:clip}
+header{background:var(--red);color:#fff}
+.hd{max-width:560px;margin:0 auto;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:22px}
+.logo svg{width:24px;height:24px}
+.fl{font-size:14px;text-align:right;line-height:1.25}
+.fl b{display:block;font-size:16px}
+main{max-width:560px;margin:0 auto;padding:22px 18px 48px}
+.stamps{display:flex;gap:10px;margin:0 0 22px}
+.st{flex:1;aspect-ratio:1;max-width:72px;border:2px dashed var(--line);border-radius:50%;display:grid;place-items:center;font:600 13px "IBM Plex Mono",monospace;color:var(--mut);position:relative}
+.st.on{border:2.5px solid var(--red);color:var(--red);transform:rotate(-12deg)}
+.st.on::after{content:"OK";position:absolute;bottom:14%;font-size:10px;letter-spacing:.1em}
+.step{font-size:14px;color:var(--mut);margin:0 0 4px}
+h1{font-size:34px;line-height:1.05;margin:0 0 14px;font-weight:700}
+p{margin:0 0 14px}
+.where{background:var(--card);border-radius:8px;padding:14px;margin:0 0 18px;display:grid;grid-template-columns:116px 1fr;gap:14px;align-items:center;font-size:15px}
+.mini{width:100%;height:auto;display:block}
+label{display:block;font-size:14px;color:var(--mut);margin:0 0 6px}
+input{width:100%;font:600 20px "IBM Plex Sans Condensed",sans-serif;text-transform:uppercase;padding:12px 14px;min-height:52px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+button{font:600 17px "IBM Plex Sans Condensed",sans-serif;min-height:48px;padding:0 22px;border-radius:8px;border:0;cursor:pointer}
+.pri{background:var(--red);color:#fff;flex:1}
+.sec{background:var(--card);color:var(--ink)}
+.msg{margin-top:16px;padding:12px 14px;border-left:4px solid var(--red);background:var(--card);border-radius:0 8px 8px 0;font-size:16px}
+.msg.ok{border-color:var(--ok)}
+.msg:empty{display:none}
+.sys{font:500 14px "IBM Plex Mono",monospace;color:var(--mut)}
+.board{background:#111;border-radius:8px;padding:12px;margin:6px 0 18px;font:600 15px "IBM Plex Mono",monospace;color:#f5d000}
+.board .r{display:grid;grid-template-columns:3.4em 4.2em minmax(0,1fr) 5.6em;gap:6px;padding:5px 0;border-bottom:1px solid #2a2a2a;align-items:center}
+.board .r:last-child{border:0}
+.board .th{color:#888;font-size:11px}
+.board .me{color:#fff}
+.flap{display:inline-flex;gap:2px}
+.flap span{background:#222;border-radius:2px;width:1.05em;text-align:center}
+.small{font-size:14px;color:var(--mut)}
+.stage{position:relative;border-radius:10px;overflow:hidden;margin:4px 0 12px;user-select:none;-webkit-user-select:none}
+.sky{height:min(60vh,420px);touch-action:none;background:linear-gradient(#6fb6e8,#bfe2f6 70%)}
+.sky::before,.sky::after{content:"";position:absolute;width:140px;height:34px;border-radius:20px;background:#ffffffb0;box-shadow:40px -14px 0 4px #ffffffb0}
+.sky::before{top:26%;left:60%}.sky::after{top:64%;left:8%;transform:scale(.7)}
+@media (prefers-reduced-motion:no-preference){.sky::before{animation:cl 9s linear infinite}.sky::after{animation:cl 13s linear infinite}@keyframes cl{from{translate:120vw}to{translate:-120vw}}}
+.gr{position:absolute;left:0;right:0;bottom:0;height:14px;background:#3c8c4a}
+.q{position:absolute;left:0;right:0;top:0;z-index:3;background:#141414e6;color:#fff;padding:10px 12px;font-size:17px;line-height:1.25;text-align:center;min-height:46px}
+.q b{color:#ffd23f}
+.pl{position:absolute;left:18%;margin-left:-32px;z-index:2;pointer-events:none;filter:drop-shadow(0 3px 2px #0003)}
+.city{position:absolute;left:0;top:0;height:44px;padding:0 14px;border-radius:6px;background:#fff;color:#141414;border:2px solid #141414;font:700 17px/40px "IBM Plex Sans Condensed",sans-serif;white-space:nowrap;box-shadow:0 2px 0 #141414}
+.city.yes{background:#5fe08a}.city.no{background:#ff8a80}
+.belt{height:220px;background:#d9d6cf;touch-action:manipulation}
+:root[data-theme=dark] .belt,.belt{background:light-dark(#d9d6cf,#2a2b2e)}
+.rail{position:absolute;left:0;right:0;top:146px;height:22px;background:repeating-linear-gradient(90deg,#444 0 18px,#555 18px 36px)}
+.bag{position:absolute;left:0;top:60px;width:96px;height:96px;border:0;background:none;padding:0;cursor:pointer;will-change:transform}
+.bag svg{display:block;margin:0 auto}
+.tag{position:absolute;left:50%;top:44px;transform:translateX(-50%) rotate(-6deg);background:#fff;color:#141414;font:600 11px "IBM Plex Mono",monospace;padding:2px 4px;border:1px solid #141414;white-space:nowrap}
+.tag.mine{background:#c8221c;color:#fff;border-color:#fff}
+.bag.got{opacity:0;transform:translateY(-60px)!important;transition:.35s}
+.bag.wrong{opacity:.25;transition:.3s}
+.mem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:2px}
+.card{position:relative;height:84px;border:0;padding:0;border-radius:8px;cursor:pointer;background:none;perspective:600px}
+.card span{position:absolute;inset:0;border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;backface-visibility:hidden;transition:transform .35s}
+.back{background:#c8221c;color:#fff;font:700 20px "IBM Plex Sans Condensed",sans-serif}
+.face{transform:rotateY(180deg);font:600 16px/1.15 "IBM Plex Sans Condensed",sans-serif;border:2px solid #141414}
+.face.sight{background:#fff;color:#141414}.face.city{background:#ffd23f;color:#141414}
+.card.up .back{transform:rotateY(-180deg)}.card.up .face{transform:rotateY(0)}
+.card.done .face{background:#5fe08a}
+.land{padding:14px;background:linear-gradient(#bfe2f6,#e8f4fb)}
+.rwy{position:relative;height:120px;background:linear-gradient(transparent 70%,#444 70%,#444 86%,#3c8c4a 86%)}
+.rwy::after{content:"";position:absolute;left:0;right:0;top:77%;border-top:3px dashed #fff}
+.pl2{position:absolute;left:4%;top:20px;transition:transform .6s ease-in}
+.meter{position:relative;height:34px;background:#ff8a80;border-radius:6px;margin:14px 0;border:2px solid #141414}
+.zone{position:absolute;top:0;bottom:0;background:#5fe08a;border-left:2px solid #141414;border-right:2px solid #141414}
+.needle{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;background:#141414;border-radius:2px}
+.pl svg,.pl2 svg{transform:scaleX(-1)}
+.tap{width:100%;min-height:56px;font-size:20px}
+.tap:disabled{opacity:.5}
+.hud{display:flex;justify-content:space-between;font:600 15px "IBM Plex Mono",monospace;margin-bottom:6px}
+.legend{font-size:14px;color:var(--mut);margin:0 0 12px}
+.legend b{color:var(--ink)}
+.toast{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:#fff;color:#141414;font:600 14px "IBM Plex Sans Condensed",sans-serif;padding:4px 10px;border-radius:4px;white-space:nowrap;z-index:5}
+.toast:empty{display:none}
+.hide{display:none}
+@media (prefers-reduced-motion:no-preference){.st.on{animation:stamp .35s ease-out}@keyframes stamp{from{transform:scale(1.8) rotate(-30deg);opacity:0}}.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}}
+</style>
+</head>
+<body>
+<header><div class="hd">
+ <div class="logo"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M21 15.5v-2l-8-5V3.2a1.5 1.5 0 0 0-3 0v5.3l-8 5v2l8-2.5v5.2l-2 1.5V22l3.5-1 3.5 1v-1.3l-2-1.5V13z"/></svg>BLINDFLUG</div>
+ <div class="fl">Online-Check-in<b>BF 0907 · 09.–11.07.2027</b></div>
+</div></header>
+<main>
+ <div class="stamps" id="stamps"></div>
+ <div id="view"></div>
+</main>
+
+<script>
+{
+const NAME='Jana';
+const KEY='blindflug-checkin-v2';
+
+// Mini-Bordkarte: zeigt, wo das gesuchte Feld liegt
+const mini=n=>{
+ const box=(x,y,w,h,i)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${i===n?'#c8221c':'none'}" stroke="${i===n?'#c8221c':'#999'}" stroke-width="1"/>`;
+ return `<svg class="mini" viewBox="0 0 200 80"><rect x=".5" y=".5" width="199" height="79" rx="2" fill="#fff" stroke="#999"/><rect x="0" y="0" width="200" height="12" fill="#c8221c"/><line x1="144" y1="0" x2="144" y2="80" stroke="#999" stroke-dasharray="2 2"/>${box(58,32,48,16,1)}${box(5,55,48,16,2)}${box(58,55,48,16,3)}${box(148,38.5,48,16,4)}</svg>`;
+};
+
+const STEPS=[
+ {t:`Guten Tag, ${NAME}.`,
+  q:`Hier spricht der Tower von Blindflug. Für Flug BF 0907 liegt eine Buchung vor: zwei Personen, Freitag 9. bis Sonntag 11. Juli 2027. Nur ein Eintrag fehlt in unserem System, das Ziel. Es steht nur noch auf deiner Bordkarte, versteckt unter vier Rubbelfeldern. Wir öffnen sie gemeinsam, eins nach dem anderen.<br><br>Aber erst: Bist du es wirklich? Nimm deine Bordkarte zur Hand.`,
+  l:'Flugnummer von deiner Bordkarte', ok:s=>/0907/.test(s),
+  hint:'Oben in der Mitte, unter „Flug / Flight“. Zwei Buchstaben, vier Ziffern.',
+  r:`Passt. Willkommen an Bord, ${NAME}. Eine Regel noch: Der Tower gibt jedes Rubbelfeld erst frei, wenn du ein kleines Spiel geschafft hast. Vier Felder, vier Spiele. Und gerubbelt wird erst, wenn wir es sagen.`},
+ {t:'Feld 1: Nach', n:1,
+  q:'Freigegeben. Nimm eine Münze und rubbel Feld 1 frei, bei „Nach / To“. Tipp ab, was darunter steht.',
+  l:'Was steht unter Feld 1?', ok:s=>/EUROP/.test(s),
+  r:'„Europa.“ Kurze Stille im Funk. Das ist ein Kontinent, nicht ganz das, was wir gebraucht hätten. Zum Glück gibt es noch Feld 2. Vorher will der Tower aber eure Koffer sehen.'},
+ {t:'Feld 2: Stadt', n:2,
+  q:'Freigegeben. Feld 2 sitzt links unten, bei „Stadt / City“. Jetzt wird es konkret.',
+  l:'Was steht unter Feld 2?', ok:s=>/IRGEND/.test(s),
+  r:'Wir suchen „Irgendwo Schön“ in allen Flughafen-Datenbanken Europas … 0 Treffer. Der Tower ruft jetzt bei der Auskunft an. Deren Antwort steht unter Feld 3, aber die Auskunft hat Bedingungen.'},
+ {t:'Feld 3: Auskunft', n:3,
+  q:'Freigegeben. Feld 3 liegt neben Feld 2, bei „Auskunft / Information“. Die Auskunft weiß sonst immer alles.',
+  l:'Was sagt die Auskunft?', ok:s=>/WEI(S|SS)/.test(s)&&/NICHT/.test(s),
+  r:'Die Auskunft weiß es also auch nicht. Wir haben daraufhin den Mann angerufen, der gebucht hat, Tobias. Seine Antwort: „Keine Ahnung.“ Er klang ehrlich. Ein Feld ist noch übrig, und dafür musst du nur noch landen.'},
+ {t:'Feld 4: Ziel', n:4,
+  q:`Das letzte Feld sitzt rechts auf dem Abriss, bei „Ziel / Destination“. Dieses eine öffnest du nicht allein: <b>Gib die Bordkarte an Tobias.</b> Er rubbelt, ihr lest es zusammen.`,
+  hint:'Ganz rechts, hinter der gestrichelten Linie. Tobias weiß, wo.',
+  l:'Was steht unter Feld 4?', ok:s=>/ZUSAMMEN/.test(s),
+  r:''}
+];
+// Vor jedem Rubbelfeld ein Spiel
+for(let n=4;n>=1;n--){const i=STEPS.findIndex(x=>x.n===n);STEPS.splice(i,0,{game:n})}
+const WRONG=['Das System kennt das nicht. Nochmal genau hinschauen?','Hmm, nein. Vielleicht ist noch Silber drauf?','Fast. Tippfehler? Groß/klein ist egal.'];
+
+let st={i:0};
+try{st=JSON.parse(localStorage.getItem(KEY))||st}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const norm=s=>s.toUpperCase().replace(/Ä/g,'AE').replace(/Ö/g,'OE').replace(/Ü/g,'UE').replace(/ß/g,'SS').replace(/[^A-Z0-9]/g,'');
+const view=document.getElementById('view'),stamps=document.getElementById('stamps');
+
+function drawStamps(){
+ stamps.innerHTML=[1,2,3,4].map(n=>`<div class="st ${st.i>STEPS.findIndex(x=>x.n===n)?'on':''}">${n}</div>`).join('');
+}
+
+function render(){
+ drawStamps();
+ if(st.i>=STEPS.length)return final();
+ const s=STEPS[st.i];let tries=0;
+ if(s.game)return runGame(s.game);
+ view.innerHTML=`<p class="step">${s.n?`Rubbelfeld ${s.n} von 4`:'Online-Check-in'}</p><h1>${s.t}</h1><p>${s.q}</p>
+ ${s.n?`<div class="where">${mini(s.n)}<div>Hier ist Feld ${s.n}. Eine Münze oder ein Fingernagel reicht.</div></div>`:''}
+ <form id="f"><label for="a">${s.l}</label><input id="a" autocomplete="off" autocapitalize="characters" spellcheck="false">
+ <div class="row"><button class="pri" type="submit">Prüfen</button><button class="sec" type="button" id="h">Tipp</button></div></form>
+ <div class="msg" id="m"></div>`;
+ const m=document.getElementById('m'),a=document.getElementById('a');
+ document.getElementById('h').onclick=()=>{m.className='msg';m.textContent=s.hint||`Feld ${s.n} ist auf der kleinen Karte oben rot markiert.`};
+ document.getElementById('f').onsubmit=e=>{
+  e.preventDefault();
+  if(!a.value.trim())return;
+  if(s.ok(norm(a.value))){
+   a.disabled=true;e.target.querySelector('.row').classList.add('hide');
+   m.className='msg ok';m.innerHTML='<span class="sys">Prüfe …</span>';
+   setTimeout(()=>{
+    st.i++;save();drawStamps();
+    if(!s.r)return render();
+    m.textContent=s.r;
+    const b=document.createElement('button');b.className='pri';b.textContent='Weiter';b.style.marginTop='14px';b.style.width='100%';
+    b.onclick=render;m.after(b);b.focus();
+   },900);
+  }else{
+   m.className='msg';m.textContent=WRONG[tries++%WRONG.length];
+   a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake');
+  }
+ };
+}
+
+
+// ---------- Die vier Mini-Spiele ----------
+const PLANE_SVG='<svg viewBox="0 0 64 40" width="64" height="40"><path fill="#fff" stroke="#141414" stroke-width="1.5" d="M4 22c0-3 4-5 10-5h30l10-12h5l-5 12c4 0 7 2 7 5s-3 5-7 5H14C8 27 4 25 4 22z"/><path fill="#c8221c" d="M26 20l12-14h6l-6 14zM26 24l12 12h6l-6-12z"/><circle cx="18" cy="21" r="1.6" fill="#141414"/><circle cx="23" cy="21" r="1.6" fill="#141414"/><circle cx="28" cy="21" r="1.6" fill="#141414"/></svg>';
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+
+const GAMES=[,
+ {t:'Flussflug',hud:'Richtig',fuel:'Treibstoff',btn:'Abheben',
+  intro:'Der Tower nennt einen Fluss, du fliegst durch die Stadt, die daran liegt. Finger auf den Himmel legen und hoch oder runter ziehen. Drei Treffer, dann gibt der Tower Feld 1 frei.',
+  win:'Saubere Landung.',lose:'Treibstoff alle. Kurz nachtanken, dann nochmal.',play:flightGame},
+ {t:'Gepäckband',hud:'Gefunden',fuel:'Versuche',btn:'Band starten',
+  intro:'Nach „Europa“ will der Tower sichergehen, dass ihr überhaupt Gepäck habt. Tippe nur eure Koffer an, die mit dem roten Anhänger BF 0907. Alle anderen fahren weiter. Fünf Stück, dann gibt es Feld 2.',
+  win:'Alle Koffer da. Der Tower nickt.',lose:'Da sind fremde Koffer im Spiel. Das Band läuft nochmal.',play:bagGame},
+ {t:'Souvenir-Memory',hud:'Paare',fuel:'',btn:'Karten mischen',
+  intro:'Bevor die Auskunft redet, will sie wissen, ob du Europa kennst. Finde die Paare aus Wahrzeichen und Stadt. Dann gibt es Feld 3.',
+  win:'Alle Paare gefunden. Die Auskunft ist bereit.',lose:'',play:memoryGame},
+ {t:'Landeanflug',hud:'Landungen',fuel:'Versuche',btn:'Anflug starten',
+  intro:'Letzte Prüfung. Stopp die Nadel im grünen Bereich, damit die Maschine sanft aufsetzt. Drei weiche Landungen, dann öffnet sich das letzte Feld.',
+  win:'Butterweich. Applaus in der Kabine.',lose:'Etwas zu ruppig. Durchstarten und nochmal.',play:landGame}];
+
+function runGame(lv){
+ const g=GAMES[lv];
+ view.innerHTML=`<p class="step">Spiel ${lv} von 4</p><h1>${g.t}</h1><p>${g.intro}</p>
+ <div class="hud"><span id="sc"></span><span id="lv"></span></div>
+ <div class="stage" id="stage"></div>
+ <button class="pri" id="go" type="button" style="width:100%">${g.btn}</button>
+ <div class="msg" id="m"></div>`;
+ const stage=document.getElementById('stage'),go=document.getElementById('go'),m=document.getElementById('m');
+ const hud=(a,n,b)=>{document.getElementById('sc').textContent=`${g.hud} ${a}/${n}`;document.getElementById('lv').textContent=g.fuel?`${g.fuel} ${'●'.repeat(b)}${'○'.repeat(3-b)}`:''};
+ const say=(t,good)=>{let to=stage.querySelector('.toast');if(!to){to=document.createElement('div');to.className='toast';stage.appendChild(to)}to.textContent=t;to.style.background=good?'#5fe08a':'#fff';clearTimeout(to._t);to._t=setTimeout(()=>to.textContent='',1300)};
+ const shake=()=>{stage.classList.remove('shake');void stage.offsetWidth;stage.classList.add('shake')};
+ const done=won=>{
+  if(won){
+   m.className='msg ok';m.innerHTML=`${g.win} <b>Jetzt darfst du Rubbelfeld ${lv} freirubbeln.</b>`;
+   st.i++;save();drawStamps();
+   const b=document.createElement('button');b.className='pri';b.textContent=`Zu Rubbelfeld ${lv}`;b.style.cssText='margin-top:14px;width:100%';b.onclick=render;m.after(b);
+  }else{
+   m.className='msg';m.textContent=g.lose;go.textContent='Nochmal';go.classList.remove('hide');
+  }
+ };
+ g.play(stage,{hud,say,shake,done,lv},true);
+ go.onclick=()=>{go.classList.add('hide');m.textContent='';m.className='msg';g.play(stage,{hud,say,shake,done,lv})};
+}
+
+// Spiel 1: Fluss nennen, richtige Stadt anfliegen
+const QS=shuffle([['der Moldau','Prag',['Rom','Lissabon']],['der Seine','Paris',['Wien','Dublin']],['dem Tejo','Lissabon',['Prag','Amsterdam']],['dem Tiber','Rom',['Paris','Krakau']],
+ ['der Themse','London',['Madrid','Budapest']],['dem Arno','Florenz',['Sevilla','Dresden']],['der Amstel','Amsterdam',['Rom','Lyon']],['dem Douro','Porto',['Wien','London']],
+ ['dem Guadalquivir','Sevilla',['Prag','Dublin']],['der Weichsel','Krakau',['Paris','Porto']],['der Donau','Budapest',['Lissabon','Florenz']],['der Elbe','Dresden',['Sevilla','Rom']],['der Liffey','Dublin',['Porto','Florenz']]]);
+let qi=0;
+function flightGame(stage,G,preview){
+ stage.className='stage sky';
+ stage.innerHTML=`<div class="q" id="q">Bereit zum Abheben?</div><div class="pl" id="pl">${PLANE_SVG}</div><div class="gr"></div>`;
+ const pl=stage.querySelector('#pl'),qEl=stage.querySelector('#q');
+ let py=.57,ty=.57;const place=()=>pl.style.top=`calc(${py*100}% - 20px)`;place();
+ const N=3;let ok=0,fuel=3;G.hud(ok,N,fuel);
+ if(preview)return;
+ const setY=e=>{const r=stage.getBoundingClientRect();ty=Math.min(.9,Math.max(.25,(e.clientY-r.top)/r.height))};
+ stage.onpointerdown=e=>{stage.setPointerCapture?.(e.pointerId);setY(e)};
+ stage.onpointermove=e=>{if(e.buttons||e.pointerType==='touch')setY(e)};
+ const lanes=[.32,.57,.82],speed=.27;let run=true,wave=null,t0=null;
+ const YAY=['Saubere Landung!','Der Tower jubelt.','Bilderbuch!'],OOPS=['Falsch abgebogen!','Turbulenzen!','Der Tower seufzt.'];
+ function frame(t){
+  if(!run)return;
+  if(t0===null)t0=t;const dt=Math.min(50,t-t0)/1000;t0=t;
+  py+=(ty-py)*Math.min(1,dt*10);place();
+  const W=stage.clientWidth;
+  if(!wave){
+   const [river,right,wrong]=QS[qi++%QS.length];
+   qEl.innerHTML=`Welche Stadt liegt an <b>${river}</b>?`;
+   const els=shuffle([right,...wrong]).map((n,i)=>{const d=document.createElement('div');d.className='city';d.textContent=n;d.style.top=`calc(${lanes[i]*100}% - 22px)`;stage.appendChild(d);return {d,n,lane:lanes[i]}});
+   wave={x:1.1,els,right,done:false};
+  }
+  wave.x-=speed*dt;wave.els.forEach(e=>e.d.style.transform=`translateX(${wave.x*W}px)`);
+  if(!wave.done&&wave.x*W<W*.18+40){
+   wave.done=true;
+   const lane=lanes.reduce((a,b)=>Math.abs(b-py)<Math.abs(a-py)?b:a),hit=wave.els.find(e=>e.lane===lane);
+   if(hit.n===wave.right){hit.d.classList.add('yes');ok++;G.say(YAY[ok%3],true)}
+   else{hit.d.classList.add('no');fuel--;G.say(`${OOPS[fuel%3]} Richtig: ${wave.right}`);G.shake()}
+   G.hud(ok,N,fuel);
+   if(ok>=N||fuel<=0){run=false;setTimeout(()=>{stage.querySelectorAll('.city').forEach(e=>e.remove());qEl.textContent=ok>=N?'Gelandet.':'Notlandung.'},700);return G.done(ok>=N)}
+  }
+  if(wave.x<-.5){wave.els.forEach(e=>e.d.remove());wave=null}
+  requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+}
+
+// Spiel 2: eigene Koffer vom Band fischen
+function bagGame(stage,G,preview){
+ stage.className='stage belt';
+ stage.innerHTML='<div class="rail"></div>';
+ const N=5;let ok=0,lives=3;G.hud(ok,N,lives);
+ if(preview)return;
+ const COLORS=['#2b4c7e','#3c3c3c','#7a4a2a','#5b7f3a','#8a2d55','#c8221c','#d9a400'];
+ let run=true,items=[],last=0,t0=null,gap=950,speed=.26;
+ function spawn(){
+  const mine=Math.random()<.38,c=COLORS[Math.random()*COLORS.length|0];
+  const el=document.createElement('button');el.type='button';el.className='bag';el.setAttribute('aria-label',mine?'Koffer mit Anhänger BF 0907':'fremder Koffer');
+  const tag=mine?'BF 0907':['LH 2210','XY 0970','BF 0709','AB 9070','FR 0907'][Math.random()*5|0];
+  el.innerHTML=`<svg viewBox="0 0 80 70" width="80" height="70"><rect x="27" y="2" width="26" height="10" rx="4" fill="none" stroke="#141414" stroke-width="4"/><rect x="6" y="10" width="68" height="52" rx="8" fill="${c}" stroke="#141414" stroke-width="2"/><line x1="24" y1="12" x2="24" y2="60" stroke="#0004" stroke-width="3"/><line x1="56" y1="12" x2="56" y2="60" stroke="#0004" stroke-width="3"/></svg><span class="tag ${mine?'mine':''}">${tag}</span>`;
+  const it={el,mine,x:1.05,done:false};
+  el.onpointerdown=e=>{e.preventDefault();if(it.done||!run)return;it.done=true;
+   if(mine){ok++;el.classList.add('got');G.say(['Eurer!','Gefunden!','Ab in den Wagen!'][ok%3],true);speed+=.02}
+   else{lives--;el.classList.add('wrong');G.say(`Das ist ${tag}, nicht eurer!`);G.shake()}
+   G.hud(ok,N,lives);check()};
+  stage.appendChild(el);items.push(it);
+ }
+ function check(){if(ok>=N||lives<=0){run=false;setTimeout(()=>items.forEach(i=>i.el.remove()),500);G.done(ok>=N)}}
+ function frame(t){
+  if(!run)return;
+  if(t0===null)t0=t;const dt=Math.min(50,t-t0)/1000;t0=t;
+  if(t-last>gap){spawn();last=t;gap=Math.max(650,gap-15)}
+  const W=stage.clientWidth;
+  for(const it of items){it.x-=speed*dt;it.el.style.transform=`translateX(${it.x*W}px)`;
+   if(!it.done&&it.x<-.3){it.done=true;if(it.mine){lives--;G.say('Euer Koffer ist durch!');G.shake();G.hud(ok,N,lives);check()}}}
+  items=items.filter(it=>it.x>-.4||(it.el.remove(),false));
+  requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+}
+
+// Spiel 3: Memory Wahrzeichen ↔ Stadt
+const PAIRS=[['Eiffelturm','Paris'],['Kolosseum','Rom'],['Karlsbrücke','Prag'],['Sagrada Família','Barcelona'],['Atomium','Brüssel'],['Torre de Belém','Lissabon']];
+function memoryGame(stage,G,preview){
+ stage.className='stage mem';
+ const cards=shuffle(PAIRS.flatMap((p,i)=>[{i,t:p[0],k:'sight'},{i,t:p[1],k:'city'}]));
+ stage.innerHTML=cards.map((c,j)=>`<button type="button" class="card" data-j="${j}" aria-label="Karte ${j+1}"><span class="back">BF</span><span class="face ${c.k}">${c.t}</span></button>`).join('');
+ let found=0,open=[],lock=preview,tries=0;G.hud(0,PAIRS.length,0);
+ stage.onclick=e=>{
+  const b=e.target.closest('.card');if(!b||lock||b.classList.contains('up'))return;
+  b.classList.add('up');open.push(b);
+  if(open.length<2)return;
+  const [a,c]=open.map(x=>cards[x.dataset.j]);lock=true;tries++;
+  if(a.i===c.i){found++;open.forEach(x=>x.classList.add('done'));open=[];lock=false;G.hud(found,PAIRS.length,0);G.say(['Treffer!','Passt!','Genau!'][found%3],true);
+   if(found===PAIRS.length){G.say(`Geschafft in ${tries} Zügen!`,true);G.done(true)}}
+  else setTimeout(()=>{open.forEach(x=>x.classList.remove('up'));open=[];lock=false},800);
+ };
+ if(!preview)document.getElementById('go').classList.add('hide');
+}
+
+// Spiel 4: Nadel im grünen Bereich stoppen
+function landGame(stage,G,preview){
+ stage.className='stage land';
+ stage.innerHTML=`<div class="rwy"><div class="pl2">${PLANE_SVG}</div></div><div class="meter"><div class="zone" id="zone"></div><div class="needle" id="nd"></div></div><button type="button" class="pri tap" id="tap">Aufsetzen!</button>`;
+ const N=3;let ok=0,lives=3;G.hud(ok,N,lives);
+ const zone=stage.querySelector('#zone'),nd=stage.querySelector('#nd'),tap=stage.querySelector('#tap'),pl=stage.querySelector('.pl2');
+ tap.disabled=!!preview;
+ if(preview){zone.style.cssText='left:40%;width:22%';return}
+ let run=true,x=0,dir=1,t0=null,z0,zw;
+ const newZone=()=>{zw=22-ok*5;z0=10+Math.random()*(80-zw);zone.style.left=z0+'%';zone.style.width=zw+'%';pl.style.transform='translate(0,0)'};
+ newZone();
+ function frame(t){if(!run)return;if(t0===null)t0=t;const dt=Math.min(50,t-t0)/1000;t0=t;
+  x+=dir*dt*(70+ok*25);if(x>100){x=100;dir=-1}if(x<0){x=0;dir=1}nd.style.left=x+'%';requestAnimationFrame(frame)}
+ requestAnimationFrame(frame);
+ tap.onclick=()=>{
+  if(!run)return;
+  if(x>=z0&&x<=z0+zw){ok++;pl.style.transform='translate(110%,34px)';G.say(['Butterweich!','Applaus!','Perfekt aufgesetzt!'][ok%3],true)}
+  else{lives--;pl.style.transform='translate(60%,10px) rotate(8deg)';G.say(x<z0?'Zu früh, die Landebahn ist noch weg!':'Zu spät, Wiese!');G.shake()}
+  G.hud(ok,N,lives);
+  if(ok>=N||lives<=0){run=false;tap.disabled=true;return G.done(ok>=N)}
+  run=false;setTimeout(()=>{run=true;t0=null;newZone();requestAnimationFrame(frame)},900);
+ };
+}
+
+const CITIES=['PARIS','LISSABON','ROM','WIEN','KOPENHAGEN','PRAG','BARCELONA','AMSTERDAM','BUDAPEST','PORTO','KRAKAU','NIZZA','DUBLIN','SEVILLA','BRÜGGE','TALLINN'];
+const OTHERS=[['06:40','BF 0412','PARIS'],['07:15','BF 0388','LISSABON'],['07:50','BF 0907',''],['08:20','BF 0151','WIEN'],['09:05','BF 0623','PORTO']];
+function final(){
+ view.innerHTML=`<p class="step">Check-in abgeschlossen</p><h1>Überraschung: Ihr wisst es beide nicht.</h1>
+ <div class="board"><div class="r th"><span>Zeit</span><span>Flug</span><span>Ziel</span><span>Status</span></div>
+ ${OTHERS.map((o,i)=>`<div class="r ${o[2]?'':'me'}"><span>${o[0]}</span><span>${o[1]}</span><span class="flap" id="d${i}"></span><span>${o[2]?'PLANMÄSSIG':'GEHEIM'}</span></div>`).join('')}</div>
+ <p>Tobias hat einen Überraschungsflug gebucht, und das Ziel erfährt auch er erst kurz vor Abflug. Ihr fliegt am <b>Freitag, 9. Juli 2027</b> irgendwohin in Europa und seid am <b>Sonntag, 11. Juli</b> wieder zurück.</p>
+ <p>Bis dahin dürft ihr beide raten. Der Tower tippt auf irgendwo schön.</p>
+ <div class="row"><button class="sec" id="again" type="button">Check-in nochmal ansehen</button></div>`;
+ document.getElementById('again').onclick=()=>{st.i=0;save();render()};
+ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const flap=(el,w)=>el.innerHTML=[...w.padEnd(9,' ').slice(0,9)].map(c=>`<span>${c===' '?'&nbsp;':c}</span>`).join('');
+ OTHERS.forEach((o,i)=>{
+  const el=document.getElementById('d'+i);
+  const end=o[2]||'?????';
+  if(reduce)return flap(el,end);
+  let k=0;const t=setInterval(()=>{
+   flap(el,CITIES[(k+i*3)%CITIES.length]);
+   if(++k>(o[2]?8+i*2:26)){clearInterval(t);flap(el,end)}
+  },o[2]?110:140);
+ });
+}
+render();
+}
+</script>
+</body>
+</html>
