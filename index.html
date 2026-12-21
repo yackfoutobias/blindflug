@@ -341,7 +341,7 @@ function memoryGame(stage,G,preview){
  stage.className='stage mem';
  const cards=shuffle(PAIRS.flatMap((p,i)=>[{i,t:p[0],k:'sight'},{i,t:p[1],k:'city'}]));
  stage.innerHTML=cards.map((c,j)=>`<button type="button" class="card" data-j="${j}" aria-label="Karte ${j+1}"><span class="back">BF</span><span class="face ${c.k}">${c.t}</span></button>`).join('');
- let found=0,open=[],lock=preview,tries=0;G.hud(0,PAIRS.length,0);
+ let found=0,open=[],lock=false,tries=0; // Memory startet sofortG.hud(0,PAIRS.length,0);
  stage.onclick=e=>{
   const b=e.target.closest('.card');if(!b||lock||b.classList.contains('up'))return;
   b.classList.add('up');open.push(b);
@@ -351,7 +351,7 @@ function memoryGame(stage,G,preview){
    if(found===PAIRS.length){G.say(`Geschafft in ${tries} Zügen!`,true);G.done(true)}}
   else setTimeout(()=>{open.forEach(x=>x.classList.remove('up'));open=[];lock=false},800);
  };
- if(!preview)document.getElementById('go').classList.add('hide');
+ document.getElementById('go').classList.add('hide');
 }
 
 // Spiel 4: Nadel im grünen Bereich stoppen
