@@ -268,6 +268,8 @@ function flightGame(stage,G,preview){
  let py=.57,ty=.57;const place=()=>pl.style.top=`calc(${py*100}% - 20px)`;place();
  const N=3;let ok=0,fuel=3;G.hud(ok,N,fuel);
  if(preview)return;
+ // Jeder Start: Elbe/Dresden zuerst, der Rest neu gemischt
+ QS.splice(1,QS.length-1,...shuffle(QS.slice(1)));qi=0;
  const setY=e=>{const r=stage.getBoundingClientRect();ty=Math.min(.9,Math.max(.25,(e.clientY-r.top)/r.height))};
  stage.onpointerdown=e=>{stage.setPointerCapture?.(e.pointerId);setY(e)};
  stage.onpointermove=e=>{if(e.buttons||e.pointerType==='touch')setY(e)};
