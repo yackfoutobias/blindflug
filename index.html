@@ -256,7 +256,7 @@ function runGame(lv){
 }
 
 // Spiel 1: Fluss nennen, richtige Stadt anfliegen
-const QS=shuffle([['der Spree','Berlin',['Rom','Lissabon']],['der Isar','München',['Paris','Dublin']],['dem Main','Frankfurt',['Prag','Porto']],['dem Rhein','Köln',['Sevilla','Florenz']],['der Limmat','Zürich',['Wien','Lyon']],['der Salzach','Salzburg',['Krakau','London']],['der Rhône','Lyon',['Budapest','Amsterdam']],['der Moldau','Prag',['Rom','Lissabon']],['der Seine','Paris',['Wien','Dublin']],['dem Tiber','Rom',['Paris','Krakau']],
+const QS=shuffle([['der Spree','Berlin',['Rom','Lissabon']],['der Isar','München',['Paris','Dublin']],['dem Main','Frankfurt',['Prag','Porto']],['dem Rhein','Köln',['Sevilla','Florenz']],['der Salzach','Salzburg',['Krakau','London']],['der Rhône','Lyon',['Budapest','Amsterdam']],['der Moldau','Prag',['Rom','Lissabon']],['der Seine','Paris',['Wien','Dublin']],['dem Tiber','Rom',['Paris','Krakau']],
  ['der Themse','London',['Madrid','Budapest']],['dem Arno','Florenz',['Sevilla','Dresden']],['der Amstel','Amsterdam',['Rom','Lyon']],['der Weichsel','Krakau',['Paris','Porto']],['der Donau','Budapest',['Lissabon','Florenz']],['der Elbe','Dresden',['Sevilla','Rom']],['der Liffey','Dublin',['Porto','Florenz']]]);
 QS.unshift(...QS.splice(QS.findIndex(q=>q[1]==='Dresden'),1)); // Dresden immer zuerst
 let qi=0;
