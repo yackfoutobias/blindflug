@@ -40,10 +40,10 @@ button{font:600 17px "IBM Plex Sans Condensed",sans-serif;min-height:48px;paddin
 .msg.ok{border-color:var(--ok)}
 .msg:empty{display:none}
 .sys{font:500 14px "IBM Plex Mono",monospace;color:var(--mut)}
-.board{background:#111;border-radius:8px;padding:12px;margin:6px 0 18px;font:600 15px "IBM Plex Mono",monospace;color:#f5d000}
-.board .r{display:grid;grid-template-columns:3.4em 4.2em minmax(0,1fr) 5.6em;gap:6px;padding:5px 0;border-bottom:1px solid #2a2a2a;align-items:center}
+.board{background:#111;border-radius:8px;padding:10px;margin:6px 0 18px;font:600 13px "IBM Plex Mono",monospace;color:#f5d000}
+.board .r{display:grid;grid-template-columns:3.1em 4.6em auto minmax(0,1fr);white-space:nowrap;gap:6px;padding:5px 0;border-bottom:1px solid #2a2a2a;align-items:center}
 .board .r:last-child{border:0}
-.board .th{color:#888;font-size:11px}
+.board .stat{text-align:right;overflow:hidden;white-space:nowrap}.board .th{color:#888;font-size:11px}
 .board .me{color:#fff}
 .flap{display:inline-flex;gap:2px}
 .flap span{background:#222;border-radius:2px;width:1.05em;text-align:center}
@@ -512,8 +512,8 @@ async function final(){
   const rows=shuffle(SHORT).slice(0,4);
   const OTHERS=[['06:40','BF 0412',rows[0]],['07:15','BF 0388',rows[1]],['07:50','BF 0907',''],['08:20','BF 0151',rows[2]],['09:05','BF 0623',rows[3]]];
   const rest=document.getElementById('rest');
-  rest.innerHTML=`<div class="board"><div class="r th"><span>Zeit</span><span>Flug</span><span>Ziel</span><span>Status</span></div>
-  ${OTHERS.map((o,i)=>`<div class="r ${o[2]?'':'me'}"><span>${o[0]}</span><span>${o[1]}</span><span class="flap" id="d${i}"></span><span>${o[2]?'PLANMÄSSIG':'GEHEIM'}</span></div>`).join('')}</div>
+  rest.innerHTML=`<div class="board"><div class="r th"><span>Zeit</span><span>Flug</span><span>Ziel</span><span class="stat">Status</span></div>
+  ${OTHERS.map((o,i)=>`<div class="r ${o[2]?'':'me'}"><span>${o[0]}</span><span>${o[1]}</span><span class="flap" id="d${i}"></span><span class="stat">${o[2]?'PÜNKTLICH':'GEHEIM'}</span></div>`).join('')}</div>
   <div class="reveal">
    <p>Tobias hat einen Überraschungstrip gebucht. Ihr fliegt am <b>Freitag, 9. Juli 2027</b> los und seid am <b>Sonntag, 11. Juli</b> wieder zurück. Wohin, erfahrt ihr beide erst kurz vor Abflug.</p>
    <p>Ach ja, ein Hotel ist auch gebucht. Fünf Sterne. Nichts Besonderes.</p>
